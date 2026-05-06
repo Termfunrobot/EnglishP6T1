@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English P.6 Term 1 - Fun Learning 16 Weeks</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #006064; /* Dark Cyan */
+            --primary-accent: #ffc107; /* Amber */
+            --primary-orange: #f57c00; /* Orange */
+            --soft-bg: #e0f7fa; /* Light Cyan */
+            --font-main: 'Mali', cursive;
+            --success-green: #2e7d32;
+            --header-color: #00363a;
+            --card-border: #00838f;
+            --card-bg: #b2ebf2;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--soft-bg);
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(180deg, #b2ebf2, #e0f7fa);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 6px dashed var(--primary-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container { max-width: 1000px; margin: 20px auto; padding: 0 15px; }
+
+        .score-panel {
+            background: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            display: inline-block;
+            border: 3px solid var(--primary-color);
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-top: 10px;
+        }
+
+        .author-text {
+            margin: 8px 0 0 0;
+            font-size: 0.95rem;
+            color: #424242;
+            font-weight: bold;
+        }
+
+        .week-selector {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 10px 5px;
+            margin-bottom: 20px;
+            scrollbar-width: thin;
+        }
+
+        .week-btn {
+            background: white;
+            border: 2px solid var(--primary-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            white-space: nowrap;
+            cursor: pointer;
+            font-family: var(--font-main);
+            transition: 0.3s;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .week-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 3px solid var(--primary-color);
+        }
+
+        .unit-tag {
+            background: var(--primary-accent);
+            color: #000;
+            padding: 5px 15px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .lesson-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .lesson-box {
+            background: #ffffff;
+            border: 2px solid var(--card-border);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 120px;
+        }
+
+        .lesson-box:hover { transform: translateY(-5px); background: var(--card-bg); }
+        .lesson-box.viewed { background: #fff8e1; border-color: var(--primary-orange); }
+
+        .big-text { font-size: 1.3rem; display: block; margin-bottom: 5px; color: var(--header-color); font-weight: bold; line-height: 1.3; }
+        .sub-text { font-size: 0.85rem; color: #555; line-height: 1.2; }
+
+        .quiz-area {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #ddd;
+        }
+
+        .start-btn {
+            background: var(--success-green);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: var(--font-main);
+            box-shadow: 0 4px 0 #1b5e20;
+        }
+
+        .start-btn:disabled { background: #ccc; box-shadow: 0 4px 0 #999; cursor: not-allowed; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+        }
+
+        .option-btn {
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-family: var(--font-main);
+            cursor: pointer;
+        }
+
+        .option-btn:hover { background: var(--soft-bg); border-color: var(--primary-color); }
+
+        .progress-bar {
+            background: #eee;
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-inner {
+            background: var(--success-green);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 style="margin:0; color: var(--header-color);">🇬🇧 Fun English P.6 (เทอม 1)</h1>
+    <p class="author-text">พัฒนาบทเรียนโดย อาจารย์วุฒิชัย (Ajarn Wutthichai)</p>
+    <div class="score-panel">⭐ คะแนนสะสม: <span id="userScore">0</span></div>
+</header>
+
+<div class="container">
+    <div class="week-selector" id="weekBar"></div>
+
+    <div class="content-card">
+        <div id="unitDisplay" class="unit-tag"></div>
+        <h2 id="chapterTitle">กำลังโหลด...</h2>
+        <p id="chapterDesc" style="color: #666;"></p>
+        
+        <div class="lesson-grid" id="lessonItems"></div>
+
+        <div class="quiz-area">
+            <button id="quizBtn" class="start-btn" onclick="startQuiz()" disabled>📝 ทำแบบทดสอบ</button>
+            <p id="quizHint" style="font-size: 0.9rem; color: #d32f2f; margin-top: 10px;">กรุณาคลิกฟังคำศัพท์ให้ครบทุกคำก่อนเริ่มทำแบบทดสอบครับ</p>
+        </div>
+    </div>
+</div>
+
+<div id="quizModal" class="modal">
+    <div class="modal-content">
+        <div class="progress-bar"><div id="progBar" class="progress-inner"></div></div>
+        <h3 id="qNum" style="color: var(--primary-color);"></h3>
+        <h2 id="qText" style="white-space: pre-line;"></h2>
+        <div id="options"></div>
+    </div>
+</div>
+
+<script>
+    const data = [
+        {
+            unit: "Unit 1: Me and My Habits",
+            title: "สัปดาห์ที่ 1: กิจวัตรและงานอดิเรก",
+            desc: "ทบทวนกิจวัตรและสิ่งที่ชอบทำในเวลาว่าง",
+            items: [
+                {t:"Wake up early 🌅", s:"Wake up early ตื่นเช้า"}, {t:"Take a bath 🚿", s:"Take a bath อาบน้ำ"}, 
+                {t:"Get dressed 👕", s:"Get dressed แต่งตัว"}, {t:"Surf the internet 💻", s:"Surf the internet เล่นอินเทอร์เน็ต"},
+                {t:"Hang out 🚶‍♂️", s:"Hang out with friends ไปเที่ยวเล่นกับเพื่อน"}, {t:"Read a novel 📖", s:"Read a novel อ่านหนังสือนิยาย"}, 
+                {t:"Play an instrument 🎸", s:"Play an instrument เล่นเครื่องดนตรี"}, {t:"Do martial arts 🥋", s:"Do martial arts เล่นศิลปะป้องกันตัว"},
+                {t:"Collect stamps ✉️", s:"Collect stamps สะสมแสตมป์"}, {t:"Free time ⏳", s:"Free time เวลาว่าง"}
+            ],
+            quiz: [
+                {q: "ถ้าเพื่อนชวนไป 'Hang out with friends' หมายถึงไปทำอะไร?", a: "ไปเที่ยวเล่นกับเพื่อน", o: ["ไปเรียนพิเศษ", "ไปทำการบ้าน", "ไปเที่ยวเล่นกับเพื่อน", "ไปเล่นเครื่องดนตรี"]},
+                {q: "การอ่าน 'Novel' หมายถึงการอ่านหนังสือประเภทใด?", a: "หนังสือนิยาย", o: ["หนังสือการ์ตูน", "หนังสือเรียน", "หนังสือพิมพ์", "หนังสือนิยาย"]},
+                {q: "การเล่นเครื่องดนตรี ภาษาอังกฤษคืออะไร?", a: "Play an instrument", o: ["Do martial arts", "Play an instrument", "Surf the internet", "Collect stamps"]},
+                {q: "คำว่า 'ตื่นเช้า' ภาษาอังกฤษพูดว่าอย่างไร?", a: "Wake up early", o: ["Get dressed", "Take a bath", "Wake up early", "Wake up late"]},
+                {q: "กิจกรรมเวลาว่าง (Free time) ข้อใดที่ต้องใช้คอมพิวเตอร์?", a: "Surf the internet", o: ["Collect stamps", "Hang out", "Read a novel", "Surf the internet"]}
+            ]
+        },
+        {
+            unit: "Unit 1: Me and My Habits",
+            title: "สัปดาห์ที่ 2: บอกความถี่แบบเจาะลึก (Adverbs of Frequency)",
+            desc: "คุณทำกิจกรรมเหล่านั้นบ่อยแค่ไหน?",
+            items: [
+                {t:"Always 💯", s:"Always เสมอ/เป็นประจำ"}, {t:"Usually 🔄", s:"Usually โดยปกติ/มักจะ"}, 
+                {t:"Often 🔁", s:"Often บ่อยๆ"}, {t:"Sometimes ⚖️", s:"Sometimes บางครั้ง"},
+                {t:"Rarely 🤏", s:"Rarely แทบจะไม่"}, {t:"Never ❌", s:"Never ไม่เคยเลย"}, 
+                {t:"Once a week 1️⃣", s:"Once a week สัปดาห์ละ 1 ครั้ง"}, {t:"Twice a month 2️⃣", s:"Twice a month เดือนละ 2 ครั้ง"},
+                {t:"Three times 3️⃣", s:"Three times a year ปีละ 3 ครั้ง"}, {t:"How often? ❓", s:"How often do you... คุณทำบ่อยแค่ไหน"}
+            ],
+            quiz: [
+                {q: "คำใดที่มีความหมายว่า 'มักจะ' หรือ 'โดยปกติ' (ประมาณ 80-90%)?", a: "Usually", o: ["Always", "Usually", "Sometimes", "Never"]},
+                {q: "ถ้าเรียนพิเศษ 'สัปดาห์ละหนึ่งครั้ง' ต้องพูดว่าอย่างไร?", a: "Once a week", o: ["One a week", "Once a week", "Twice a week", "First a week"]},
+                {q: "ถ้าไปเที่ยวทะเล 'ปีละ 3 ครั้ง' ภาษาอังกฤษคือข้อใด?", a: "Three times a year", o: ["Three year", "Third time a year", "Three times a year", "Three a year"]},
+                {q: "ถ้าต้องการถามว่า 'คุณเล่นกีฬาบ่อยแค่ไหน' ต้องขึ้นต้นประโยคว่าอย่างไร?", a: "How often do you play sports?", o: ["How much do you play?", "How often do you play sports?", "How many do you play?", "When do you play?"]},
+                {q: "คำใดมีความหมายว่า 'แทบจะไม่เคยทำเลย'?", a: "Rarely", o: ["Often", "Always", "Sometimes", "Rarely"]}
+            ]
+        },
+        {
+            unit: "Unit 2: Food & Health",
+            title: "สัปดาห์ที่ 3: คำบอกปริมาณ (Quantifiers)",
+            desc: "A lot of, A little, A few",
+            items: [
+                {t:"A lot of 📦", s:"A lot of มีจำนวนมาก (ใช้ได้ทั้งนับได้และไม่ได้)"}, {t:"A few 🖐️", s:"A few มีอยู่บ้าง/2-3 ชิ้น (ใช้นำหน้านามนับได้พหูพจน์)"}, 
+                {t:"A little 🤏", s:"A little มีเล็กน้อย (ใช้นำหน้านามนับไม่ได้)"}, {t:"Some 🥣", s:"Some มีบ้าง (ใช้ในประโยคบอกเล่า)"},
+                {t:"Any ❓", s:"Any มีบ้างไหม (ใช้ในคำถามและปฏิเสธ)"}, {t:"Salt 🧂", s:"Salt เกลือ (นับไม่ได้)"}, 
+                {t:"Sugar 🧂", s:"Sugar น้ำตาล (นับไม่ได้)"}, {t:"Tomatoes 🍅", s:"Tomatoes มะเขือเทศ (นับได้)"},
+                {t:"Much 💧", s:"Much มาก (ใช้นำหน้านามนับไม่ได้)"}, {t:"Many 🍎", s:"Many มาก (ใช้นำหน้านามนับได้)"}
+            ],
+            quiz: [
+                {q: "ถ้ามีแอปเปิลอยู่ 2-3 ลูก (นับได้) จะใช้คำบอกปริมาณใด?", a: "A few apples", o: ["A little apples", "A few apples", "Much apples", "Any apples"]},
+                {q: "ถ้ามีน้ำตาลเหลืออยู่เล็กน้อย (นับไม่ได้) จะใช้คำบอกปริมาณใด?", a: "A little sugar", o: ["A few sugar", "A little sugar", "Many sugar", "A lot of sugar"]},
+                {q: "ประโยคปฏิเสธ 'ฉันไม่มีเงินเลย' (I don't have ___ money.) ควรเติมคำใด?", a: "any", o: ["some", "a few", "any", "many"]},
+                {q: "ถ้าถามว่า 'คุณมีเพื่อนกี่คน?' (เพื่อนเป็นนามนับได้) ควรใช้คำใดขึ้นต้น?", a: "How many", o: ["How much", "How many", "How long", "How often"]},
+                {q: "คำใดแปลว่า 'มีจำนวนมาก' และใช้ได้กับคำนามทุกประเภท?", a: "A lot of", o: ["A few", "A little", "Much", "A lot of"]}
+            ]
+        },
+        {
+            unit: "Unit 2: Food & Health",
+            title: "สัปดาห์ที่ 4: การสั่งอาหาร (Ordering Food)",
+            desc: "ไปร้านอาหาร พูดอย่างไรให้ดูโปร?",
+            items: [
+                {t:"Menu 📋", s:"Menu เมนูอาหาร"}, {t:"Appetizer 🥗", s:"Appetizer อาหารเรียกน้ำย่อย"}, 
+                {t:"Main course 🥩", s:"Main course อาหารจานหลัก"}, {t:"Dessert 🍰", s:"Dessert ของหวาน"},
+                {t:"Beverage 🍹", s:"Beverage เครื่องดื่ม"}, {t:"Order 📝", s:"Order สั่งอาหาร"}, 
+                {t:"May I have...? 🙏", s:"May I have... ขอ...ได้ไหมครับ/คะ"}, {t:"I would like... 🍽️", s:"I would like... ฉันต้องการ..."},
+                {t:"Delicious 🤤", s:"Delicious อร่อยมาก"}, {t:"Bill 🧾", s:"Bill ใบเสร็จเรียกเก็บเงิน"}
+            ],
+            quiz: [
+                {q: "อาหารที่เสิร์ฟก่อนจานหลักเพื่อเรียกน้ำย่อย เช่น ซุปหรือสลัด เรียกว่าอะไร?", a: "Appetizer", o: ["Main course", "Dessert", "Beverage", "Appetizer"]},
+                {q: "ของหวานหลังทานอาหารเสร็จ เช่น เค้กหรือไอศกรีม เรียกว่าอะไร?", a: "Dessert", o: ["Appetizer", "Main course", "Dessert", "Menu"]},
+                {q: "คำศัพท์ทางการที่ใช้เรียก 'เครื่องดื่ม' คือคำใด?", a: "Beverage", o: ["Dessert", "Beverage", "Bill", "Order"]},
+                {q: "ประโยคสุภาพที่ใช้ในการสั่งอาหารคือประโยคใด?", a: "I would like...", o: ["I want...", "Give me...", "I would like...", "Bring me..."]},
+                {q: "เมื่อทานเสร็จและต้องการเช็คบิล ต้องพูดว่าอย่างไร?", a: "Bill, please.", o: ["Menu, please.", "Order, please.", "Bill, please.", "Water, please."]}
+            ]
+        },
+        {
+            unit: "Unit 3: Past Experiences",
+            title: "สัปดาห์ที่ 5: อดีตกาล (Past Simple - Regular Verbs)",
+            desc: "กริยาเติม -ed เล่าเรื่องในอดีต",
+            items: [
+                {t:"Played ⚽", s:"Played เล่น (อดีต)"}, {t:"Watched 📺", s:"Watched ดู (อดีต)"}, 
+                {t:"Visited 👵", s:"Visited ไปเยี่ยม (อดีต)"}, {t:"Cleaned 🧹", s:"Cleaned ทำความสะอาด (อดีต)"},
+                {t:"Studied 📚", s:"Studied เรียน (อดีต - เปลี่ยน y เป็น i เติม ed)"}, {t:"Walked 🚶", s:"Walked เดิน (อดีต)"}, 
+                {t:"Arrived 🛬", s:"Arrived มาถึง (อดีต)"}, {t:"Yesterday 🔙", s:"Yesterday เมื่อวานนี้"},
+                {t:"Last week 📆", s:"Last week สัปดาห์ที่แล้ว"}, {t:"Ago ⏳", s:"Two days ago สองวันที่แล้ว"}
+            ],
+            quiz: [
+                {q: "ถ้าเมื่อวานฉันไปเยี่ยมคุณย่า จะพูดว่าอย่างไร?", a: "I visited my grandmother yesterday.", o: ["I visit my grandmother yesterday.", "I visited my grandmother yesterday.", "I visiting my grandmother yesterday.", "I visits my grandmother yesterday."]},
+                {q: "คำบอกเวลาใดที่ใช้กับประโยค Past Simple Tense?", a: "Two days ago", o: ["Tomorrow", "Next week", "Today", "Two days ago"]},
+                {q: "คำกริยา 'Study' (เรียน) เมื่อเปลี่ยนเป็นอดีต ต้องเขียนอย่างไร?", a: "Studied", o: ["Studyed", "Studied", "Studing", "Studes"]},
+                {q: "คำว่า 'มาถึง' ในรูปอดีต (Arrive) ต้องเติมอะไร?", a: "Arrived (เติม d ได้เลย)", o: ["Arriveed", "Arrived (เติม d ได้เลย)", "Arriving", "Arrivd"]},
+                {q: "เมื่อคืนฉันดูทีวี ภาษาอังกฤษคือข้อใด?", a: "I watched TV last night.", o: ["I watch TV last night.", "I watched TV last night.", "I watching TV last night.", "I will watch TV last night."]}
+            ]
+        },
+        {
+            unit: "Unit 3: Past Experiences",
+            title: "สัปดาห์ที่ 6: อดีตกาล (Irregular Verbs)",
+            desc: "กริยาเปลี่ยนรูปที่ต้องจำให้แม่น",
+            items: [
+                {t:"Go ➡️ Went", s:"Go เปลี่ยนเป็น Went (ไป)"}, {t:"See ➡️ Saw", s:"See เปลี่ยนเป็น Saw (เห็น)"}, 
+                {t:"Eat ➡️ Ate", s:"Eat เปลี่ยนเป็น Ate (กิน)"}, {t:"Buy ➡️ Bought", s:"Buy เปลี่ยนเป็น Bought (ซื้อ)"},
+                {t:"Have ➡️ Had", s:"Have เปลี่ยนเป็น Had (มี/กิน)"}, {t:"Do ➡️ Did", s:"Do เปลี่ยนเป็น Did (ทำ)"}, 
+                {t:"Give ➡️ Gave", s:"Give เปลี่ยนเป็น Gave (ให้)"}, {t:"Take ➡️ Took", s:"Take เปลี่ยนเป็น Took (นำไป/พาไป)"},
+                {t:"Drink ➡️ Drank", s:"Drink เปลี่ยนเป็น Drank (ดื่ม)"}, {t:"Swim ➡️ Swam", s:"Swim เปลี่ยนเป็น Swam (ว่ายน้ำ)"}
+            ],
+            quiz: [
+                {q: "กริยาช่อง 2 ของ 'Eat' (กิน) คือคำใด?", a: "Ate", o: ["Eated", "Ate", "Eaten", "Ated"]},
+                {q: "ฉัน 'ซื้อ' หนังสือเมื่อวานนี้ คำว่าซื้อในอดีตคือคำใด?", a: "Bought", o: ["Buyed", "Bought", "Bring", "Brought"]},
+                {q: "กริยาช่อง 2 ของ 'See' (เห็น) คือคำใด?", a: "Saw", o: ["Seed", "Saw", "Seen", "Say"]},
+                {q: "เมื่อวานฉัน 'ดื่ม' นม คำว่าดื่มในอดีตคือคำใด?", a: "Drank", o: ["Drinked", "Drunk", "Drank", "Drink"]},
+                {q: "สัปดาห์ที่แล้วฉัน 'ไป' ทะเล คำว่าไปในอดีตคือคำใด?", a: "Went", o: ["Goed", "Gone", "Going", "Went"]}
+            ]
+        },
+        {
+            unit: "Unit 3: Past Experiences",
+            title: "สัปดาห์ที่ 7: การตั้งคำถามในอดีต (Did you...?)",
+            desc: "ถามเรื่องที่ผ่านไปแล้ว ต้องใช้ Did นำหน้า",
+            items: [
+                {t:"Did ❓", s:"Did ใช้ขึ้นต้นคำถามในอดีต"}, {t:"What ❓", s:"What did you do คุณทำอะไร (ในอดีต)"}, 
+                {t:"Where 📍", s:"Where did you go คุณไปที่ไหนมา"}, {t:"When ⏰", s:"When did you arrive คุณมาถึงเมื่อไหร่"},
+                {t:"Yes, I did ✅", s:"Yes, I did ใช่ ฉันทำ"}, {t:"No, I didn't ❌", s:"No, I didn't ไม่ ฉันไม่ได้ทำ"}, 
+                {t:"Have fun 🎢", s:"Did you have fun คุณสนุกไหม"}, {t:"Enjoy 🎉", s:"Did you enjoy the trip คุณชอบทริปนี้ไหม"},
+                {t:"Meet 🤝", s:"Who did you meet คุณไปเจอใครมา"}, {t:"Buy 🛍️", s:"What did you buy คุณซื้ออะไรมา"}
+            ],
+            quiz: [
+                {q: "การตั้งคำถามแบบ Yes/No Question ใน Past Simple Tense ต้องขึ้นต้นด้วยคำใด?", a: "Did", o: ["Do", "Does", "Are", "Did"]},
+                {q: "ถ้ามีคนถามว่า 'Did you go to the zoo?' ตอบปฏิเสธว่าอย่างไร?", a: "No, I didn't.", o: ["No, I don't.", "No, I didn't.", "No, I am not.", "No, I haven't."]},
+                {q: "ในประโยคคำถาม 'What did you do yesterday?' กริยา do เป็นช่องที่เท่าไหร่?", a: "ช่องที่ 1 (กริยาเดิมเพราะมี did แล้ว)", o: ["ช่องที่ 2", "ช่องที่ 3", "เติม -ed", "ช่องที่ 1 (กริยาเดิมเพราะมี did แล้ว)"]},
+                {q: "ถ้าต้องการถามเพื่อนว่า 'คุณไปที่ไหนมาเมื่อวานนี้?' ต้องใช้ประโยคใด?", a: "Where did you go yesterday?", o: ["What did you do yesterday?", "Where did you go yesterday?", "When did you go yesterday?", "Who did you go yesterday?"]},
+                {q: "คำถาม 'Did you have fun?' แปลว่าอะไร?", a: "คุณสนุกไหม?", o: ["คุณทำอะไร?", "คุณมีความสุขไหม?", "คุณสนุกไหม?", "คุณตลกไหม?"]}
+            ]
+        },
+        {
+            unit: "Unit 4: Future Plans",
+            title: "สัปดาห์ที่ 8: บอกแผนในอนาคต (Be going to)",
+            desc: "ตั้งใจจะทำอะไรในอนาคต?",
+            items: [
+                {t:"Going to 🎯", s:"Going to ตั้งใจว่าจะ..."}, {t:"I am 🙋‍♂️", s:"I am going to... ฉันตั้งใจว่าจะ..."}, 
+                {t:"He is 👨", s:"He is going to... เขาตั้งใจว่าจะ..."}, {t:"We are 👨‍👩‍👧‍👦", s:"We are going to... พวกเราตั้งใจว่าจะ..."},
+                {t:"Travel ✈️", s:"Travel ท่องเที่ยว"}, {t:"Visit 👵", s:"Visit ไปเยี่ยม"}, 
+                {t:"Tomorrow ⏭️", s:"Tomorrow พรุ่งนี้"}, {t:"Next week 📅", s:"Next week สัปดาห์หน้า"},
+                {t:"Next month 📆", s:"Next month เดือนหน้า"}, {t:"Buy a car 🚗", s:"Buy a car ซื้อรถ"}
+            ],
+            quiz: [
+                {q: "โครงสร้าง 'Be going to' ใช้เพื่อบอกสิ่งใด?", a: "แผนการที่ตั้งใจจะทำในอนาคต", o: ["สิ่งที่ทำเป็นประจำ", "สิ่งที่ทำไปแล้วในอดีต", "แผนการที่ตั้งใจจะทำในอนาคต", "สิ่งที่กำลังทำตอนนี้"]},
+                {q: "ประธาน 'He' (เขาผู้ชาย) ใช้กับ Verb to be ตัวใด?", a: "is", o: ["am", "are", "is", "be"]},
+                {q: "ฉันตั้งใจจะไปเยี่ยมคุณย่าพรุ่งนี้ พูดว่าอย่างไร?", a: "I am going to visit my grandmother tomorrow.", o: ["I going to visit...", "I am go to visit...", "I am going to visit my grandmother tomorrow.", "I went to visit..."]},
+                {q: "คำใดหมายถึง 'สัปดาห์หน้า'?", a: "Next week", o: ["Last week", "Next week", "Yesterday", "Tomorrow"]},
+                {q: "พวกเราตั้งใจจะไปเที่ยวญี่ปุ่นปีหน้า พูดว่าอย่างไร?", a: "We are going to travel to Japan next year.", o: ["We is going to travel...", "We are going to travel to Japan next year.", "We going to travel...", "We travel to Japan..."]}
+            ]
+        },
+        {
+            unit: "ทบทวนบทเรียน (Mid-term)",
+            title: "สัปดาห์ที่ 9: ทบทวนครึ่งเทอม 1",
+            desc: "ทดสอบความรู้ที่เรียนมาตั้งแต่ต้น",
+            items: [
+                {t:"Review 🔄", s:"Review ทบทวน"}, {t:"Usually 🔄", s:"Usually เป็นประจำ"}, 
+                {t:"A lot of 📦", s:"A lot of มีจำนวนมาก"}, {t:"Appetizer 🥗", s:"Appetizer อาหารเรียกน้ำย่อย"},
+                {t:"Watched 📺", s:"Watched ดู (อดีต)"}, {t:"Went 🚶", s:"Went ไป (อดีต)"}, 
+                {t:"Did ❓", s:"Did ใช้ขึ้นต้นคำถามอดีต"}, {t:"Yesterday 🔙", s:"Yesterday เมื่อวานนี้"},
+                {t:"Going to 🎯", s:"Going to ตั้งใจจะทำ"}, {t:"Tomorrow ⏭️", s:"Tomorrow พรุ่งนี้"}
+            ],
+            quiz: [
+                {q: "คำใดใช้ถามจำนวนกับคำนามที่นับได้ (Countable)?", a: "How many", o: ["How much", "How many", "How long", "How often"]},
+                {q: "คำกริยาช่องที่ 2 ของ 'Have' (มี/กิน) คือข้อใด?", a: "Had", o: ["Haved", "Has", "Had", "Having"]},
+                {q: "ฉัน 'ไม่ได้' เล่นเกมเมื่อคืนนี้ พูดว่าอย่างไร?", a: "I didn't play games last night.", o: ["I don't play...", "I didn't played...", "I didn't play games last night.", "I am not play..."]},
+                {q: "ของหวานหลังมื้ออาหาร เรียกว่าอะไร?", a: "Dessert", o: ["Appetizer", "Main course", "Dessert", "Beverage"]},
+                {q: "ถ้าต้องการบอกว่า 'เขาตั้งใจจะซื้อโทรศัพท์ใหม่' ใช้โครงสร้างใด?", a: "He is going to buy a new phone.", o: ["He going to buy...", "He are going to buy...", "He is going to buy a new phone.", "He bought a new phone."]}
+            ]
+        },
+        {
+            unit: "Unit 4: Future Plans",
+            title: "สัปดาห์ที่ 10: ถามแผนในอนาคต (Questions)",
+            desc: "วันหยุดนี้จะไปทำอะไร?",
+            items: [
+                {t:"What ❓", s:"What are you going to do คุณตั้งใจจะทำอะไร"}, {t:"Where 📍", s:"Where are you going to go คุณตั้งใจจะไปไหน"}, 
+                {t:"Are you...? 🙋", s:"Are you going to...? คุณตั้งใจจะ...ใช่ไหม"}, {t:"Is she...? 👩", s:"Is she going to...? เธอตั้งใจจะ...ใช่ไหม"},
+                {t:"Yes, I am ✅", s:"Yes, I am ใช่ ฉันตั้งใจจะทำ"}, {t:"No, I'm not ❌", s:"No, I'm not ไม่ ฉันไม่ได้ตั้งใจจะทำ"}, 
+                {t:"Next weekend 🏕️", s:"Next weekend สุดสัปดาห์หน้า"}, {t:"Holiday 🏖️", s:"Holiday วันหยุดเทศกาล"},
+                {t:"Stay home 🏠", s:"Stay home อยู่บ้าน"}, {t:"Study hard 📚", s:"Study hard ตั้งใจเรียน"}
+            ],
+            quiz: [
+                {q: "ถ้าต้องการถามว่า 'คุณจะทำอะไรในสุดสัปดาห์หน้า?' ต้องถามว่าอย่างไร?", a: "What are you going to do next weekend?", o: ["What did you do next weekend?", "What do you do next weekend?", "What are you going to do next weekend?", "Where are you going next weekend?"]},
+                {q: "ประโยคคำถาม 'Are you going to stay home?' แปลว่าอะไร?", a: "คุณตั้งใจจะอยู่บ้านใช่ไหม?", o: ["คุณอยู่บ้านใช่ไหม?", "คุณกำลังอยู่บ้านใช่ไหม?", "คุณเคยอยู่บ้านใช่ไหม?", "คุณตั้งใจจะอยู่บ้านใช่ไหม?"]},
+                {q: "ถ้ามีคนถามว่า 'Are you going to watch a movie?' ตอบปฏิเสธว่าอย่างไร?", a: "No, I'm not.", o: ["No, I don't.", "No, I didn't.", "No, I'm not.", "No, I haven't."]},
+                {q: "คำใดมีความหมายว่า 'วันหยุดเทศกาล'?", a: "Holiday", o: ["Weekend", "Holiday", "Tomorrow", "Next day"]},
+                {q: "ประโยค 'Is she going to study hard?' คำกริยาหลักที่จะกระทำคือคำใด?", a: "study", o: ["going", "is", "study", "hard"]}
+            ]
+        },
+        {
+            unit: "Unit 5: Rules & Obligations",
+            title: "สัปดาห์ที่ 11: กฎระเบียบข้อบังคับ (Must / Mustn't)",
+            desc: "สิ่งนี้ต้องทำ สิ่งนี้ห้ามทำเด็ดขาด!",
+            items: [
+                {t:"Must ✅", s:"Must ต้องทำ (เป็นกฎบังคับ)"}, {t:"Mustn't ❌", s:"Mustn't ห้ามทำ (เด็ดขาด)"}, 
+                {t:"Wear a uniform 👔", s:"Wear a uniform ใส่ชุดนักเรียน"}, {t:"Be quiet 🤫", s:"Be quiet เงียบเสียง"},
+                {t:"Run in the hall 🏃", s:"Run in the hallway วิ่งบนระเบียง"}, {t:"Eat in class 🍔", s:"Eat in class กินขนมในห้องเรียน"}, 
+                {t:"Listen 👂", s:"Listen to the teacher ฟังคุณครู"}, {t:"Litter 🗑️", s:"Litter ทิ้งขยะเรี่ยราด"},
+                {t:"Rule 📜", s:"Rule กฎระเบียบ"}, {t:"Follow 🚶", s:"Follow the rules ปฏิบัติตามกฎ"}
+            ],
+            quiz: [
+                {q: "คำว่า 'Must' มีความหมายว่าอย่างไร?", a: "ต้องทำ (เป็นการบังคับ)", o: ["ควรทำ", "ต้องทำ (เป็นการบังคับ)", "ห้ามทำ", "อาจจะทำ"]},
+                {q: "ในห้องสมุด เรา 'ห้ามส่งเสียงดัง' ประโยคไหนถูกต้อง?", a: "You mustn't make a noise.", o: ["You must make a noise.", "You shouldn't make a noise.", "You mustn't make a noise.", "You can make a noise."]},
+                {q: "คำว่า 'Mustn't' ย่อมาจากคำว่าอะไร?", a: "Must not", o: ["Must no", "Must never", "Must not", "Must nothing"]},
+                {q: "กฎของโรงเรียน 'นักเรียนต้องใส่ชุดนักเรียน' ใช้คำใด?", a: "Students must wear a uniform.", o: ["Students can wear a uniform.", "Students must wear a uniform.", "Students mustn't wear a uniform.", "Students should wear a uniform."]},
+                {q: "การ 'ทิ้งขยะเรี่ยราด' (Litter) เป็นสิ่งที่เราต้องทำหรือห้ามทำ?", a: "We mustn't litter.", o: ["We must litter.", "We mustn't litter.", "We should litter.", "We can litter."]}
+            ]
+        },
+        {
+            unit: "Unit 5: Rules & Obligations",
+            title: "สัปดาห์ที่ 12: หน้าที่ความรับผิดชอบ (Have to)",
+            desc: "สิ่งจำเป็นที่หลีกเลี่ยงไม่ได้",
+            items: [
+                {t:"Have to 💼", s:"Have to จำเป็นต้องทำ"}, {t:"Don't have to 🛋️", s:"Don't have to ไม่จำเป็นต้องทำ (ทำหรือไม่ทำก็ได้)"}, 
+                {t:"Has to 👩", s:"Has to จำเป็นต้องทำ (ใช้กับ He/She/It)"}, {t:"Make the bed 🛏️", s:"Make the bed จัดเตียง"},
+                {t:"Wash the car 🚗", s:"Wash the car ล้างรถ"}, {t:"Take out trash 🗑️", s:"Take out the trash ทิ้งขยะ"}, 
+                {t:"Wake up early 🌅", s:"Wake up early ตื่นเช้า"}, {t:"Sunday ☀️", s:"Sunday วันอาทิตย์"},
+                {t:"Help 🤝", s:"Help parents ช่วยเหลือพ่อแม่"}, {t:"Job 🧹", s:"Job/Duty หน้าที่"}
+            ],
+            quiz: [
+                {q: "คำว่า 'Have to' มีความหมายแตกต่างจาก 'Must' อย่างไร?", a: "Have to คือความจำเป็นจากสถานการณ์ (ไม่ใช่กฎเหล็กเหมือน Must)", o: ["Have to คือการห้ามทำ", "Have to คือการแนะนำ", "Have to คือความจำเป็นจากสถานการณ์ (ไม่ใช่กฎเหล็กเหมือน Must)", "ความหมายเหมือนกันเป๊ะ 100%"]},
+                {q: "ในวันอาทิตย์ (Sunday) เรา 'ไม่จำเป็นต้องตื่นเช้า' ใช้ประโยคใด?", a: "I don't have to wake up early on Sunday.", o: ["I mustn't wake up early...", "I don't have to wake up early on Sunday.", "I shouldn't wake up early...", "I cannot wake up early..."]},
+                {q: "ประธาน 'He' (เขาผู้ชาย) ใช้กับคำว่าจำเป็นต้อง อย่างไร?", a: "He has to", o: ["He have to", "He has to", "He don't have to", "He had to"]},
+                {q: "คำว่า 'Don't have to' แปลว่าอะไร?", a: "ไม่จำเป็นต้องทำ (แต่ถ้าจะทำก็ได้)", o: ["ห้ามทำเด็ดขาด", "ไม่จำเป็นต้องทำ (แต่ถ้าจะทำก็ได้)", "ควรจะไม่ทำ", "ไม่เคยทำ"]},
+                {q: "ฉันจำเป็นต้องช่วยแม่ล้างจาน พูดว่าอย่างไร?", a: "I have to wash the dishes.", o: ["I must wash the dishes.", "I have to wash the dishes.", "I can wash the dishes.", "I should wash the dishes."]}
+            ]
+        },
+        {
+            unit: "Unit 6: City Life",
+            title: "สัปดาห์ที่ 13: สถานที่สำคัญในเมืองใหญ่",
+            desc: "แลนด์มาร์คสำคัญในเมือง",
+            items: [
+                {t:"Landmark 🗽", s:"Landmark สถานที่สำคัญ/จุดสังเกต"}, {t:"Museum 🏛️", s:"Museum พิพิธภัณฑ์"}, 
+                {t:"Aquarium 🐠", s:"Aquarium พิพิธภัณฑ์สัตว์น้ำ"}, {t:"Planetarium 🪐", s:"Planetarium ท้องฟ้าจำลอง"},
+                {t:"Amusement park 🎢", s:"Amusement park สวนสนุก"}, {t:"Stadium 🏟️", s:"Stadium สนามกีฬา"}, 
+                {t:"Factory 🏭", s:"Factory โรงงาน"}, {t:"Airport ✈️", s:"Airport สนามบิน"},
+                {t:"Train station 🚂", s:"Train station สถานีรถไฟ"}, {t:"Bridge 🌉", s:"Bridge สะพาน"}
+            ],
+            quiz: [
+                {q: "ถ้าเราอยากไปดูการจำลองดวงดาวและระบบสุริยะ เราต้องไปที่ไหน?", a: "Planetarium (ท้องฟ้าจำลอง)", o: ["Museum", "Aquarium", "Planetarium (ท้องฟ้าจำลอง)", "Stadium"]},
+                {q: "ถ้าจะไปเชียร์การแข่งขันฟุตบอลนัดสำคัญ ต้องไปที่ไหน?", a: "Stadium (สนามกีฬา)", o: ["Factory", "Stadium (สนามกีฬา)", "Amusement park", "Airport"]},
+                {q: "สถานที่ผลิตสินค้าหรือสิ่งของจำนวนมากๆ คือที่ไหน?", a: "Factory (โรงงาน)", o: ["Museum", "Train station", "Factory (โรงงาน)", "Planetarium"]},
+                {q: "พิพิธภัณฑ์สัตว์น้ำ ที่มีปลาหลากหลายชนิด เรียกว่าอะไร?", a: "Aquarium", o: ["Museum", "Zoo", "Aquarium", "Stadium"]},
+                {q: "สถานที่ที่เราต้องไปขึ้นเครื่องบิน คือที่ไหน?", a: "Airport", o: ["Train station", "Airport", "Bus stop", "Factory"]}
+            ]
+        },
+        {
+            unit: "Unit 6: City Life",
+            title: "สัปดาห์ที่ 14: การบอกทาง (Giving Directions)",
+            desc: "อธิบายทางไปสถานที่ต่างๆ อย่างละเอียด",
+            items: [
+                {t:"Go straight ⬆️", s:"Go straight on เดินตรงไป"}, {t:"Turn left ⬅️", s:"Turn left เลี้ยวซ้าย"}, 
+                {t:"Turn right ➡️", s:"Turn right เลี้ยวขวา"}, {t:"Go past 🚶", s:"Go past... เดินผ่าน...ไป"},
+                {t:"Cross 🦓", s:"Cross the street ข้ามถนน"}, {t:"Corner 📐", s:"On the corner ตรงหัวมุม"}, 
+                {t:"Intersection 🚦", s:"Intersection สี่แยก"}, {t:"Opposite ↔️", s:"Opposite ตรงข้าม"},
+                {t:"Next to ➡️", s:"Next to ถัดจาก/ติดกัน"}, {t:"Excuse me 🙏", s:"Excuse me ขอโทษนะครับ (ใช้รบกวนถามทาง)"}
+            ],
+            quiz: [
+                {q: "เวลาต้องการเข้าไปถามทางคนแปลกหน้าแบบสุภาพ ควรพูดคำใดก่อน?", a: "Excuse me", o: ["Hello", "Sorry", "Excuse me", "Hey you"]},
+                {q: "คำว่า 'สี่แยก' ภาษาอังกฤษเรียกว่าอะไร?", a: "Intersection", o: ["Corner", "Intersection", "Crosswalk", "Street"]},
+                {q: "ถ้าต้องการบอกว่า 'เดินผ่านโรงพยาบาลไป' ต้องพูดว่าอย่างไร?", a: "Go past the hospital.", o: ["Go straight the hospital.", "Turn left at hospital.", "Go past the hospital.", "Cross the hospital."]},
+                {q: "คำว่า 'ตรงหัวมุมถนน' ภาษาอังกฤษคือคำใด?", a: "On the corner", o: ["At the intersection", "On the corner", "Opposite", "Next to"]},
+                {q: "คำสั่ง 'Cross the street' หมายความว่าให้ทำอะไร?", a: "ข้ามถนน", o: ["เดินตรงไป", "เลี้ยวซ้าย", "ข้ามถนน", "หยุด"]}
+            ]
+        },
+        {
+            unit: "Unit 7: Phonics Fun",
+            title: "สัปดาห์ที่ 15: ตัวอักษรที่ไม่ออกเสียง (Silent Letters: kn, wr)",
+            desc: "ตัว K กับ W หายไปไหน?",
+            items: [
+                {t:"KN 🗣️", s:"KN ออกเสียงแค่ น.หนู (k ไม่ออกเสียง)"}, {t:"Knee 🧎", s:"Knee หัวเข่า (อ่านว่า นี)"}, 
+                {t:"Knife 🔪", s:"Knife มีด (อ่านว่า ไนฟ)"}, {t:"Knight 🏇", s:"Knight อัศวิน (อ่านว่า ไนท)"},
+                {t:"Know 🧠", s:"Know รู้จัก/รู้ (อ่านว่า โน)"}, {t:"WR 🗣️", s:"WR ออกเสียงแค่ ร.เรือ (w ไม่ออกเสียง)"}, 
+                {t:"Write ✍️", s:"Write เขียน (อ่านว่า ไรท)"}, {t:"Wrong ❌", s:"Wrong ผิด (อ่านว่า รอง)"},
+                {t:"Wrist ⌚", s:"Wrist ข้อมือ (อ่านว่า ริสท)"}, {t:"Wrap 🎁", s:"Wrap ห่อของขวัญ (อ่านว่า แรป)"}
+            ],
+            quiz: [
+                {q: "คำว่า 'Knee' (หัวเข่า) อ่านออกเสียงว่าอย่างไร?", a: "นี (Nee)", o: ["ค-นี (K-nee)", "นี (Nee)", "เน (Nay)", "ค-เน (K-nay)"]},
+                {q: "คำว่า 'มีด' ภาษาอังกฤษสะกดว่า Knife ตัวอักษรใดไม่ออกเสียง?", a: "K", o: ["N", "I", "F", "K"]},
+                {q: "คำว่า 'เขียน' (Write) อ่านออกเสียงว่าอย่างไร?", a: "ไรท (Right)", o: ["ว-ไรท (W-right)", "ไรท (Right)", "วิ-ทรี (Wi-tree)", "ว-ริด (W-rit)"]},
+                {q: "คำว่า 'ผิด' (Wrong) ตัวอักษรใดไม่ออกเสียง?", a: "W", o: ["R", "O", "N", "W"]},
+                {q: "คำว่า 'อัศวิน' (Knight) ออกเสียงเหมือนกับคำใดในภาษาอังกฤษ?", a: "Night (กลางคืน)", o: ["Kite (ว่าว)", "King (พระราชา)", "Night (กลางคืน)", "Knee (หัวเข่า)"]}
+            ]
+        },
+        {
+            unit: "บทสรุปและทดสอบปลายภาค",
+            title: "สัปดาห์ที่ 16: ทบทวนก่อนจบเทอม 1",
+            desc: "ทดสอบความรู้ ป.6 เทอม 1",
+            items: [
+                {t:"Review 🔄", s:"Review ทบทวน"}, {t:"Usually 🔄", s:"Usually เป็นประจำ"}, 
+                {t:"A few 🖐️", s:"A few มีเล็กน้อย (นับได้)"}, {t:"Went 🚶", s:"Went ไป (อดีต)"},
+                {t:"Did ❓", s:"Did ใช้ขึ้นต้นคำถามอดีต"}, {t:"Going to 🎯", s:"Going to ตั้งใจจะทำ (อนาคต)"}, 
+                {t:"Mustn't ❌", s:"Mustn't ห้ามทำเด็ดขาด"}, {t:"Don't have to 🛋️", s:"Don't have to ไม่จำเป็นต้องทำ"},
+                {t:"Intersection 🚦", s:"Intersection สี่แยก"}, {t:"Knight 🏇", s:"Knight อัศวิน (k ไม่ออกเสียง)"}
+            ],
+            quiz: [
+                {q: "ประโยค 'ฉันตั้งใจจะไปเที่ยวอเมริกาปีหน้า' เขียนได้อย่างไร?", a: "I am going to travel to America next year.", o: ["I went to America next year.", "I travel to America last year.", "I am going to travel to America next year.", "I must travel to America."]},
+                {q: "ในพิพิธภัณฑ์ 'ห้ามจับสิ่งของ' ต้องพูดว่าอย่างไร?", a: "You mustn't touch the items.", o: ["You don't have to touch...", "You mustn't touch the items.", "You shouldn't touch...", "You can touch..."]},
+                {q: "เมื่อวานนี้คุณทำอะไร ภาษาอังกฤษพูดว่าอย่างไร?", a: "What did you do yesterday?", o: ["What do you do today?", "What are you going to do?", "What did you do yesterday?", "Where did you go?"]},
+                {q: "คำว่า 'หัวเข่า' (Knee) ตัวอักษรใดที่ไม่ออกเสียง (Silent letter)?", a: "K", o: ["N", "E", "K", "ไม่มีข้อถูก"]},
+                {q: "ถ้ามีแอปเปิลอยู่ 2-3 ลูก (นับได้) จะใช้คำบอกปริมาณใด?", a: "A few apples", o: ["A little apples", "Much apples", "A few apples", "A lot of water"]}
+            ]
+        }
+    ];
+
+    let currentWeek = 0;
+    let score = 0;
+    let viewedItems = new Set();
+    let currentQuizIndex = 0;
+
+    function init() {
+        const bar = document.getElementById('weekBar');
+        bar.innerHTML = '';
+        data.forEach((w, i) => {
+            const b = document.createElement('button');
+            b.className = 'week-btn' + (i === 0 ? ' active' : '');
+            b.innerText = 'สัปดาห์ที่ ' + (i + 1);
+            b.onclick = () => switchWeek(i);
+            bar.appendChild(b);
+        });
+        loadWeek(0);
+    }
+
+    function switchWeek(idx) {
+        currentWeek = idx;
+        viewedItems.clear();
+        document.querySelectorAll('.week-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+        loadWeek(idx);
+    }
+
+    function loadWeek(idx) {
+        const w = data[idx];
+        document.getElementById('unitDisplay').innerText = w.unit;
+        document.getElementById('chapterTitle').innerText = w.title;
+        document.getElementById('chapterDesc').innerText = w.desc;
+        
+        const grid = document.getElementById('lessonItems');
+        grid.innerHTML = '';
+        w.items.forEach((item, i) => {
+            const box = document.createElement('div');
+            box.className = 'lesson-box';
+            box.innerHTML = `<span class="big-text">${item.t}</span><span class="sub-text">คลิกเพื่อฟังเสียง</span>`;
+            box.onclick = () => {
+                speak(item.s);
+                box.classList.add('viewed');
+                viewedItems.add(i);
+                checkReady();
+            };
+            grid.appendChild(box);
+        });
+        checkReady();
+    }
+
+    function checkReady() {
+        const ready = viewedItems.size >= data[currentWeek].items.length;
+        document.getElementById('quizBtn').disabled = !ready;
+        document.getElementById('quizHint').style.display = ready ? 'none' : 'block';
+    }
+
+    // ฟังก์ชันอ่านออกเสียงภาษาอังกฤษและไทยแบบแยกสำเนียงและความเร็ว
+    function speak(txt) {
+        if (!window.speechSynthesis) return;
+        speechSynthesis.cancel(); 
+        
+        // แยกข้อความภาษาอังกฤษที่อยู่ด้านหน้า และข้อความภาษาไทยที่อยู่ด้านหลัง
+        const engPartMatch = txt.match(/^[^ก-๙]+/);
+        const thaiPartMatch = txt.match(/[ก-๙].*/);
+
+        if (engPartMatch && thaiPartMatch && engPartMatch[0].trim().length > 0) {
+            // อ่านภาษาอังกฤษช้าๆ ชัดๆ (0.5)
+            const uEng = new SpeechSynthesisUtterance(engPartMatch[0].trim());
+            uEng.lang = 'en-US'; 
+            uEng.rate = 0.5; 
+            
+            // อ่านคำแปลภาษาไทย ความเร็วปกติ
+            const uThai = new SpeechSynthesisUtterance(thaiPartMatch[0].trim());
+            uThai.lang = 'th-TH';
+            uThai.rate = 0.9; 
+
+            speechSynthesis.speak(uEng);
+            speechSynthesis.speak(uThai);
+        } else {
+            const u = new SpeechSynthesisUtterance(txt);
+            if (!/[ก-๙]/.test(txt)) {
+                u.lang = 'en-US';
+                u.rate = 0.5;
+            } else {
+                u.lang = 'th-TH'; 
+                u.rate = 0.85; 
+            }
+            speechSynthesis.speak(u);
+        }
+    }
+
+    function startQuiz() {
+        currentQuizIndex = 0;
+        document.getElementById('quizModal').style.display = 'flex';
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const qData = data[currentWeek].quiz[currentQuizIndex];
+        const total = data[currentWeek].quiz.length;
+        
+        document.getElementById('qNum').innerText = `ข้อที่ ${currentQuizIndex + 1} / ${total}`;
+        document.getElementById('qText').innerText = qData.q;
+        document.getElementById('progBar').style.width = (currentQuizIndex / total * 100) + '%';
+        
+        const opts = document.getElementById('options');
+        opts.innerHTML = '';
+        qData.o.forEach(o => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = o;
+            btn.onclick = () => handleAnswer(o, qData.a);
+            opts.appendChild(btn);
+        });
+        
+        // อ่านคำถาม
+        speak(qData.q);
+    }
+
+    function handleAnswer(ans, correct) {
+        if (ans === correct) {
+            score += 10;
+            document.getElementById('userScore').innerText = score;
+            speak("Correct ถูกต้องครับ เก่งมาก");
+        } else {
+            speak("Try again ลองใหม่อีกนิดนะครับ");
+        }
+
+        currentQuizIndex++;
+        if (currentQuizIndex < data[currentWeek].quiz.length) {
+            setTimeout(showQuestion, 2000);
+        } else {
+            setTimeout(() => {
+                document.getElementById('progBar').style.width = '100%';
+                document.getElementById('qNum').innerText = "🎉 ยินดีด้วย!";
+                document.getElementById('qText').innerText = `จบการเรียนสัปดาห์ที่ ${currentWeek+1}!\nคะแนนสะสมรวม: ${score} คะแนน`;
+                
+                const opts = document.getElementById('options');
+                opts.innerHTML = '';
+                const closeBtn = document.createElement('button');
+                closeBtn.className = 'start-btn';
+                closeBtn.innerText = 'ปิดหน้าต่าง';
+                closeBtn.onclick = () => document.getElementById('quizModal').style.display = 'none';
+                opts.appendChild(closeBtn);
+                
+                speak("Very good เก่งมากครับ ทำแบบทดสอบครบแล้ว");
+            }, 1000);
+        }
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>
